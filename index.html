@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Daily Routine</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#141a2e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#1b1f2a;
+    --dawn-deep:#141a2e;
+    --dawn-mid:#2c3454;
+    --gold:#e0a458;
+    --gold-soft:#f3d9ac;
+    --paper:#faf7f2;
+    --line:#e4ddd0;
+    --done:#8a9a7e;
+    --muted:#b4a68a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background: linear-gradient(180deg, var(--dawn-deep) 0%, var(--dawn-mid) 34%, var(--gold-soft) 74%, var(--paper) 100%);
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 60px;
+  }
+  .card{
+    width:100%;
+    max-width:440px;
+  }
+  .eyebrow{
+    color:var(--gold-soft);
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    font-weight:600;
+    margin-bottom:6px;
+    text-align:center;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:32px;
+    color:#fff;
+    text-align:center;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .date{
+    text-align:center;
+    color:var(--gold-soft);
+    font-size:13px;
+    margin-bottom:18px;
+    opacity:0.9;
+  }
+
+  /* streak row */
+  .streak-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .streak-pill{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(255,255,255,0.16);
+    border:1px solid rgba(255,255,255,0.25);
+    border-radius:99px;
+    padding:5px 14px 5px 10px;
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+  }
+  .streak-pill .flame{font-size:14px;}
+
+  .progress-wrap{
+    background:rgba(255,255,255,0.15);
+    border-radius:99px;
+    height:6px;
+    margin-bottom:20px;
+    overflow:hidden;
+  }
+  .progress-bar{
+    height:100%;
+    background:var(--gold);
+    border-radius:99px;
+    transition:width 0.4s ease;
+    width:0%;
+  }
+
+  /* week dots */
+  .week-row{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:24px;
+    padding:0 4px;
+  }
+  .week-day{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+  .week-day .dl{
+    font-size:10px;
+    font-weight:600;
+    color:var(--dawn-deep);
+    opacity:0.55;
+  }
+  .dot{
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.35);
+    border:1.5px solid rgba(20,26,46,0.15);
+  }
+  .dot.full{background:var(--done); border-color:var(--done);}
+  .dot.partial{background:var(--gold); border-color:var(--gold);}
+  .dot.today{box-shadow:0 0 0 2px var(--dawn-deep);}
+
+  ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+    background:var(--paper);
+    border-radius:18px;
+    box-shadow:0 20px 40px -20px rgba(20,26,46,0.5);
+    overflow:hidden;
+  }
+  li{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 18px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition:background 0.2s ease;
+  }
+  li:last-child{border-bottom:none;}
+  li:active{background:#f1ece1;}
+  .num{
+    font-family:'Fraunces', serif;
+    font-size:13px;
+    color:var(--muted);
+    width:20px;
+    flex-shrink:0;
+  }
+  .box{
+    width:22px;
+    height:22px;
+    border-radius:7px;
+    border:2px solid #cdbfa0;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all 0.2s ease;
+  }
+  .box svg{
+    width:13px;
+    height:13px;
+    opacity:0;
+    transform:scale(0.5);
+    transition:all 0.2s ease;
+  }
+  li.done .box{
+    background:var(--done);
+    border-color:var(--done);
+  }
+  li.done .box svg{opacity:1;transform:scale(1);}
+  .label{
+    font-size:15.5px;
+    font-weight:500;
+    color:var(--ink);
+    flex:1;
+  }
+  li.done .label{
+    color:#9a9285;
+    text-decoration:line-through;
+    text-decoration-color:#c9c2b3;
+  }
+  .time{
+    font-size:11.5px;
+    color:var(--muted);
+    font-weight:600;
+    flex-shrink:0;
+  }
+  .del{
+    background:none;
+    border:none;
+    color:#cdbfa0;
+    font-size:16px;
+    padding:2px 4px;
+    cursor:pointer;
+    flex-shrink:0;
+    line-height:1;
+  }
+  .del:hover{color:#b4433a;}
+
+  .add-row{
+    display:flex;
+    gap:8px;
+    margin-top:14px;
+  }
+  .add-row input{
+    flex:1;
+    border:1.5px solid var(--line);
+    background:var(--paper);
+    border-radius:12px;
+    padding:11px 14px;
+    font-size:14px;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    outline:none;
+  }
+  .add-row input:focus{border-color:var(--gold);}
+  .add-row button{
+    background:var(--dawn-deep);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:0 18px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .add-row button:active{opacity:0.8;}
+
+  .footer{
+    text-align:center;
+    margin-top:20px;
+    font-size:12.5px;
+    color:var(--dawn-mid);
+    opacity:0.7;
+    font-weight:500;
+  }
+  .reset{
+    display:block;
+    margin:12px auto 0;
+    background:none;
+    border:none;
+    color:var(--dawn-deep);
+    opacity:0.5;
+    font-size:12px;
+    font-family:'Inter',sans-serif;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  /* history */
+  .history-toggle{
+    display:block;
+    width:100%;
+    margin-top:24px;
+    background:rgba(255,255,255,0.6);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--dawn-deep);
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    text-align:center;
+  }
+  .history-panel{
+    display:none;
+    margin-top:14px;
+    background:var(--paper);
+    border-radius:16px;
+    box-shadow:0 20px 40px -20px rgba(20,26,46,0.4);
+    overflow:hidden;
+  }
+  .history-panel.open{display:block;}
+  .history-stats{
+    display:flex;
+    justify-content:space-around;
+    padding:16px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .hstat{text-align:center;}
+  .hstat .n{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    font-weight:600;
+    color:var(--dawn-deep);
+    display:block;
+  }
+  .hstat .l{
+    font-size:10.5px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    font-weight:600;
+  }
+  .hday{
+    border-bottom:1px solid var(--line);
+  }
+  .hday:last-child{border-bottom:none;}
+  .hday-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 16px;
+    cursor:pointer;
+  }
+  .hday-date{
+    flex:1;
+    font-size:14px;
+    font-weight:600;
+  }
+  .hday-frac{
+    font-size:12.5px;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .hday-mini{
+    width:34px;
+    height:6px;
+    border-radius:99px;
+    background:var(--line);
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .hday-mini-fill{
+    height:100%;
+    background:var(--done);
+  }
+  .hday-tasks{
+    display:none;
+    padding:0 16px 14px 16px;
+  }
+  .hday-tasks.open{display:block;}
+  .htask{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    padding:4px 0;
+    color:#8a8375;
+  }
+  .htask.done{color:var(--ink);}
+  .htask .tick{width:14px;flex-shrink:0;color:var(--done);}
+  .hempty{
+    padding:24px 16px;
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Daily Routine</h1>
+    <div class="date" id="dateLabel"></div>
+
+    <div class="streak-row">
+      <div class="streak-pill"><span class="flame">🔥</span><span id="streakText">0 day streak</span></div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="week-row" id="weekRow"></div>
+
+    <ul id="list"></ul>
+
+    <div class="add-row">
+      <input id="newTask" type="text" placeholder="Add a task…" maxlength="40">
+      <button id="addBtn">Add</button>
+    </div>
+
+    <div class="footer" id="statusLine">Loading…</div>
+    <button class="reset" id="resetBtn">Reset today</button>
+
+    <button class="history-toggle" id="historyToggle">View history</button>
+    <div class="history-panel" id="historyPanel"></div>
+  </div>
+
+<script>
+const DEFAULT_ITEMS = [
+  { id: 'wake', label: 'Wake up', time: '5:00 AM' },
+  { id: 'workout', label: 'Workout', time: '' },
+  { id: 'reading', label: '1 page reading', time: '' },
+  { id: 'trading', label: 'Check trading chart', time: '' },
+  { id: 'planning', label: 'Prepare daily office plan', time: '' },
+];
+
+function fmtDate(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function dayKey(d){ return `checklist:${fmtDate(d)}`; }
+
+const listEl = document.getElementById('list');
+const progressBar = document.getElementById('progressBar');
+const statusLine = document.getElementById('statusLine');
+const dateLabel = document.getElementById('dateLabel');
+const resetBtn = document.getElementById('resetBtn');
+const weekRow = document.getElementById('weekRow');
+const streakText = document.getElementById('streakText');
+const newTaskInput = document.getElementById('newTask');
+const addBtn = document.getElementById('addBtn');
+
+dateLabel.textContent = new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+
+let items = [...DEFAULT_ITEMS];
+let state = {};
+
+function render(){
+  listEl.innerHTML = '';
+  items.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.className = state[item.id] ? 'done' : '';
+    const isCustom = !DEFAULT_ITEMS.find(d => d.id === item.id);
+    li.innerHTML = `
+      <span class="num">${String(i+1).padStart(2,'0')}</span>
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+      <span class="label">${item.label}</span>
+      ${item.time ? `<span class="time">${item.time}</span>` : ''}
+      ${isCustom ? `<button class="del" data-id="${item.id}">×</button>` : ''}
+    `;
+    li.querySelector('.box').addEventListener('click', () => toggle(item.id));
+    li.querySelector('.label').addEventListener('click', () => toggle(item.id));
+    const delBtn = li.querySelector('.del');
+    if(delBtn) delBtn.addEventListener('click', (e) => { e.stopPropagation(); removeItem(item.id); });
+    listEl.appendChild(li);
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const total = items.length;
+  const done = items.filter(i => state[i.id]).length;
+  progressBar.style.width = total ? `${(done/total)*100}%` : '0%';
+  statusLine.textContent = total && done === total
+    ? 'All done — sharp start today.'
+    : `${done} of ${total} complete`;
+}
+
+async function toggle(id){
+  state[id] = !state[id];
+  render();
+  await saveToday();
+  await updateStreak();
+  historyLoaded = false;
+}
+
+async function removeItem(id){
+  items = items.filter(i => i.id !== id);
+  delete state[id];
+  render();
+  await saveToday();
+  await saveCustomItems();
+}
+
+async function saveToday(){
+  try {
+    await window.storage.set(dayKey(new Date()), JSON.stringify(state));
+  } catch(e) { console.error('Save failed', e); }
+}
+
+async function saveCustomItems(){
+  const custom = items.filter(i => !DEFAULT_ITEMS.find(d => d.id === i.id));
+  try {
+    await window.storage.set('customItems', JSON.stringify(custom));
+  } catch(e) { console.error('Save failed', e); }
+}
+
+addBtn.addEventListener('click', addTask);
+newTaskInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') addTask(); });
+
+async function addTask(){
+  const label = newTaskInput.value.trim();
+  if(!label) return;
+  const id = 'custom_' + Date.now();
+  items.push({ id, label, time: '' });
+  newTaskInput.value = '';
+  render();
+  await saveCustomItems();
+}
+
+resetBtn.addEventListener('click', async () => {
+  state = {};
+  render();
+  await saveToday();
+  await updateStreak();
+});
+
+async function updateStreak(){
+  // Count consecutive fully-completed days ending today or yesterday
+  let streak = 0;
+  const total = items.length;
+  const todayDone = total > 0 && items.every(i => state[i.id]);
+  let cursor = new Date();
+  if(!todayDone){
+    // check if today has any progress; if not, look back from yesterday
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  for(let i=0; i<365; i++){
+    try {
+      const result = await window.storage.get(dayKey(cursor));
+      if(!result) break;
+      const dayState = JSON.parse(result.value);
+      const doneCount = Object.values(dayState).filter(Boolean).length;
+      if(total > 0 && doneCount === total && Object.keys(dayState).length >= total){
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      } else if (fmtDate(cursor) === fmtDate(new Date()) && todayDone) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      } else {
+        break;
+      }
+    } catch(e) { break; }
+  }
+  streakText.textContent = streak === 1 ? '1 day streak' : `${streak} day streak`;
+}
+
+async function renderWeek(){
+  weekRow.innerHTML = '';
+  const today = new Date();
+  for(let i=6; i>=0; i--){
+    const d = new Date();
+    d.setDate(today.getDate() - i);
+    const isToday = fmtDate(d) === fmtDate(today);
+    let cls = 'dot';
+    try {
+      const result = await window.storage.get(dayKey(d));
+      if(result){
+        const dayState = JSON.parse(result.value);
+        const doneCount = Object.values(dayState).filter(Boolean).length;
+        const totalThatDay = Object.keys(dayState).length || items.length;
+        if(doneCount > 0 && doneCount >= totalThatDay) cls += ' full';
+        else if(doneCount > 0) cls += ' partial';
+      }
+    } catch(e) {}
+    if(isToday) cls += ' today';
+    const wrap = document.createElement('div');
+    wrap.className = 'week-day';
+    wrap.innerHTML = `<span class="dl">${d.toLocaleDateString('en-US',{weekday:'narrow'})}</span><span class="${cls}"></span>`;
+    weekRow.appendChild(wrap);
+  }
+}
+
+const historyToggle = document.getElementById('historyToggle');
+const historyPanel = document.getElementById('historyPanel');
+let historyLoaded = false;
+
+historyToggle.addEventListener('click', async () => {
+  const isOpen = historyPanel.classList.toggle('open');
+  historyToggle.textContent = isOpen ? 'Hide history' : 'View history';
+  if(isOpen && !historyLoaded){
+    await renderHistory();
+    historyLoaded = true;
+  }
+});
+
+function itemLabelFor(id){
+  const found = items.find(i => i.id === id) || DEFAULT_ITEMS.find(i => i.id === id);
+  return found ? found.label : id;
+}
+
+async function renderHistory(){
+  historyPanel.innerHTML = '<div class="hempty">Loading history…</div>';
+  let keys = [];
+  try {
+    const listResult = await window.storage.list('checklist:');
+    keys = listResult && listResult.keys ? listResult.keys : [];
+  } catch(e) {
+    historyPanel.innerHTML = '<div class="hempty">Could not load history.</div>';
+    return;
+  }
+
+  // exclude today, sort newest first
+  const todayK = dayKey(new Date());
+  keys = keys.filter(k => k !== todayK).sort().reverse();
+
+  if(keys.length === 0){
+    historyPanel.innerHTML = '<div class="hempty">No past days recorded yet.</div>';
+    return;
+  }
+
+  const days = [];
+  for(const k of keys){
+    try {
+      const result = await window.storage.get(k);
+      if(!result) continue;
+      const dayState = JSON.parse(result.value);
+      const doneIds = Object.keys(dayState).filter(id => dayState[id]);
+      const totalIds = Object.keys(dayState);
+      days.push({
+        dateStr: k.replace('checklist:', ''),
+        doneIds,
+        totalCount: totalIds.length,
+        doneCount: doneIds.length,
+        allIds: totalIds
+      });
+    } catch(e) {}
+  }
+
+  const totalDays = days.length;
+  const perfectDays = days.filter(d => d.totalCount > 0 && d.doneCount === d.totalCount).length;
+  const avgPct = totalDays ? Math.round(
+    days.reduce((sum, d) => sum + (d.totalCount ? d.doneCount / d.totalCount : 0), 0) / totalDays * 100
+  ) : 0;
+
+  let html = `
+    <div class="history-stats">
+      <div class="hstat"><span class="n">${totalDays}</span><span class="l">Days logged</span></div>
+      <div class="hstat"><span class="n">${perfectDays}</span><span class="l">Perfect days</span></div>
+      <div class="hstat"><span class="n">${avgPct}%</span><span class="l">Avg complete</span></div>
+    </div>
+  `;
+
+  days.forEach((d, idx) => {
+    const dateObj = new Date(d.dateStr + 'T00:00:00');
+    const label = dateObj.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    const pct = d.totalCount ? (d.doneCount / d.totalCount) * 100 : 0;
+    const taskRows = d.allIds.map(id => {
+      const isDone = d.doneIds.includes(id);
+      return `<div class="htask ${isDone ? 'done' : ''}">
+        <span class="tick">${isDone ? '✓' : '·'}</span>${itemLabelFor(id)}
+      </div>`;
+    }).join('');
+    html += `
+      <div class="hday">
+        <div class="hday-row" data-idx="${idx}">
+          <span class="hday-date">${label}</span>
+          <span class="hday-frac">${d.doneCount}/${d.totalCount}</span>
+          <span class="hday-mini"><span class="hday-mini-fill" style="width:${pct}%"></span></span>
+        </div>
+        <div class="hday-tasks" id="htasks-${idx}">${taskRows}</div>
+      </div>
+    `;
+  });
+
+  historyPanel.innerHTML = html;
+  historyPanel.querySelectorAll('.hday-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const idx = row.getAttribute('data-idx');
+      document.getElementById(`htasks-${idx}`).classList.toggle('open');
+    });
+  });
+}
+
+async function load(){
+  try {
+    const custom = await window.storage.get('customItems');
+    if(custom) items = [...DEFAULT_ITEMS, ...JSON.parse(custom.value)];
+  } catch(e) {}
+  try {
+    const result = await window.storage.get(dayKey(new Date()));
+    state = result ? JSON.parse(result.value) : {};
+  } catch(e) {
+    state = {};
+  }
+  render();
+  await renderWeek();
+  await updateStreak();
+}
+
+load();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
